@@ -1,0 +1,20 @@
+sequenceDiagram
+  participant D as Support Desk poster
+  participant S as Slack channel
+  participant R as Grok Bot routine
+  participant C as Grok Bot chat
+  participant Q as QA Verifier
+
+  D->>S: Support Desk post
+  alt Grok Bot: general-purpose, a fast proof of concept
+    D->>R: optional handoff
+    R->>S: read the channel and find the ticket
+    R->>C: hand off to the chat
+    Note over R,C: PLACEHOLDER. This comparison run is still in progress.
+    C->>S: first reply, then a verdict
+  else QA Verifier: custom agent for consistency and scale
+    S-->>Q: Socket Mode event, acked at once
+    Q->>Q: reproduce with a control, root cause using the GitHits API
+    Q->>S: thread reply with cited source lines
+  end
+  Note over D,Q: PLACEHOLDER. The Grok Bot comparison is still in progress.<br/>A general-purpose bot is a fast proof of concept.<br/>A custom agent is what you build when you need consistency and scale.

@@ -1,0 +1,32 @@
+*SD-2401 · Verdict: Reproduced* (confidence: high)
+HOODIE10 skips sale items, so the sale hoodie gets no discount.
+
+*Ran*
+• [bug] `checkoutCreate sale-hoodie x1` → checkout_created True, line_total 30, undiscounted_line_total 40
+• [bug] `checkoutAddPromoCode HOODIE10` → errors [code=VOUCHER_NOT_APPLICABLE reason=NO_ELIGIBLE_PRODUCTS]
+• [control] `checkoutAddPromoCode HOODIE10` → total_after_code 36, discount 4
+
+*Found*
+• Observed: sale hoodie: VOUCHER_NOT_APPLICABLE, total stays 30. Expected: 10% off, total 27 (classic hoodie control: 40 to 36).
+
+*Root cause* (githits-com/saleor-demo)
+• <https://github.com/githits-com/saleor-demo/blob/9464e2c99f2c6b4612a53e542ae48f8fbad41543/saleor/discount/utils/voucher.py#L335-L336|saleor/discount/utils/voucher.py L335-336> in `get_discounted_lines`: skips any line that already has a catalogue discount
+```
+335:             if line_info.get_catalogue_discounts():
+336:                 continue
+```
+• <https://github.com/githits-com/saleor-demo/blob/9464e2c99f2c6b4612a53e542ae48f8fbad41543/saleor/checkout/utils.py#L569-L571|saleor/checkout/utils.py L569-571> in `_get_products_voucher_discount`: no eligible lines left, so it raises NotApplicable
+```
+569:     if not prices:
+570:         msg = "This offer is only valid for selected items."
+571:         raise NotApplicable(msg, reason=PromoCodeRejectionReason.NO_ELIGIBLE_PRODUCTS)
+```
+_Read with GitHits Private (snapshot `9464e2c`): 12 searches and symbol lookups._
+
+*Did*
+• Already tracked in https://github.com/githits-com/saleor-demo/issues/16, so no new issue
+
+*Result*
+Reproduced; fix goes to `githits-com/saleor-demo`. Core team fixes the eligibility filter.
+
+_deepseek/deepseek-v4.1-flash · 18,647 tokens (input 18,267, cached 512, output 380) · $0.0027 · 8.1s_

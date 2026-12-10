@@ -1,0 +1,50 @@
+flowchart TD
+  ticket["<b>New Support Desk post</b><br/>Socket Mode event, acked first"]
+  ack["<b>Thread reply 1: ack</b><br/>Picked up SD-xxxx"]
+  plan{"<b>plan()</b><br/>model picks Saleor steps,<br/>tags bug and control"}
+  nei["<b>Not enough information</b><br/>no checks run"]
+  run["<b>run_plan()</b><br/>GraphQL on :8001: create_checkout,<br/>add_promo_code, shipping_address, stock_check"]
+  judge{"<b>judge()</b><br/>verdict from API evidence only"}
+  vline["<b>Thread reply 2: verdict line</b>"]
+  cnr["<b>Could not reproduce</b>"]
+  trace["<b>trace()</b> using the GitHits API<br/>2-3 code searches, then up to<br/>QA_SEARCH_ROUNDS-1 rounds of symbol reads"]
+  root["<b>pick_root() + cite()</b><br/>function and lines, kept only if inside<br/>source GitHits returned"]
+  sc{"<b>source_check()</b><br/>only when symptom seen<br/>but judged correct"}
+  route["<b>Route</b><br/>fix repo = repo of the cited function"]
+  issue{"<b>issues.file_issue()</b><br/>Reproduced + root cause only"}
+  link["Link open issue<br/>same ticket id or same file"]
+  open["Open new issue"]
+  none["No issue"]
+  wu["<b>writeup()</b><br/>model fills only summary, observed vs expected,<br/>next step, confidence; schema-checked"]
+  final["<b>Thread reply 3: report.final()</b><br/>verdict and confidence, Ran, Found,<br/>Root cause with permalink and excerpt,<br/>up to 2 related citations, Did, Result"]
+
+  ticket --> ack --> plan
+  plan -->|names nothing to try| nei
+  plan -->|steps| run --> judge
+  judge --> vline
+  judge -->|reproduced| trace
+  judge -->|could not reproduce, symptom seen| trace
+  judge -->|could not reproduce| cnr
+  trace --> root
+  root -->|verdict was reproduced| route
+  root -->|symptom seen| sc
+  sc -->|changed to reproduced: extra verdict line| route
+  sc -->|kept| cnr
+  route --> issue
+  issue -->|duplicate found| link
+  issue -->|no duplicate| open
+  nei --> none
+  cnr --> none
+  link --> wu
+  open --> wu
+  none --> wu
+  wu --> final
+
+  classDef step fill:#ffffff,stroke:#1f2937,stroke-width:1.5px,color:#111827
+  classDef decide fill:#eef2ff,stroke:#4338ca,stroke-width:2px,color:#111827
+  classDef githits fill:#ecfdf5,stroke:#047857,stroke-width:2px,color:#111827
+  classDef out fill:#f8fafc,stroke:#475569,stroke-width:1.5px,color:#111827
+  class ticket,run,route,link,open,none,nei,cnr step
+  class plan,judge,sc,issue decide
+  class trace,root githits
+  class ack,vline,wu,final out

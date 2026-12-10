@@ -1,0 +1,17 @@
+*SD-2404 · Verdict: Could not reproduce* (confidence: high)
+Works as designed: MIN50 has a 50 dollar minimum spend.
+
+*Ran*
+• [bug] `checkoutAddPromoCode MIN50` → errors [code=VOUCHER_NOT_APPLICABLE reason=MIN_SPENT_NOT_REACHED]
+• [control] `checkoutAddPromoCode MIN50` → total_after_code 54, discount 6
+
+*Found*
+• Observed: 12 dollar cart: MIN_SPENT_NOT_REACHED. Expected: rejected below 50.
+
+*Did*
+• No issue: not reproduced with a root cause
+
+*Result*
+Could not reproduce; nothing to route. Support can tell the customer MIN50 needs a 50 dollar order.
+
+_deepseek/deepseek-v4.1-flash · 18,647 tokens (input 18,267, cached 512, output 380) · $0.0027 · 3.4s_

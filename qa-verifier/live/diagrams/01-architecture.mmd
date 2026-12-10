@@ -1,0 +1,45 @@
+flowchart TB
+  desk["<b>Support Desk</b><br/>a poster writes a ticket<br/>into the Slack support channel"]
+  channel["<b>Slack support channel</b><br/>ticket posted by the Support Desk bot"]
+
+  desk -->|post| channel
+
+  subgraph GROK["Part 1: Grok Bot (Bug Verifier Demo)"]
+    direction TB
+    ping["<b>Optional handoff</b><br/>a general-purpose bot can be<br/>told about the new ticket"]
+    routine["<b>Routine run</b><br/>reads the channel, finds the ticket,<br/>hands off to the bot's chat"]
+    chat["<b>Bot chat</b><br/>posts the ack, verifies, posts the verdict,<br/>opens or links an issue"]
+    s8000["<b>Saleor :8000</b><br/>bugged Saleor 3.23.53 @ 9464e2c"]
+    ping --> routine -->|handoff to the chat| chat
+    chat -->|GraphQL| s8000
+  end
+
+  subgraph QA["Part 2: QA Verifier (qa-verifier/live)"]
+    direction TB
+    socket["<b>Socket Mode listener</b><br/>slack.py: acks every envelope,<br/>keeps only new Support Desk posts"]
+    loop["<b>verifier.py</b><br/>plan with a control, judge, source check,<br/>trace, pick root cause, route"]
+    s8001["<b>Saleor :8001</b><br/>its own copy, Postgres :5433, Redis :6380<br/>reseed.sh before each eval pass"]
+    gp["<b>GitHits Private (CLI)</b><br/>calls the GitHits Private CLI<br/>saleor-demo and saleor-dashboard-demo only"]
+    llm["<b>OpenRouter</b><br/>QA_MODEL, default deepseek-v4.1-flash"]
+    gh["<b>GitHub Issues API</b><br/>saleor-demo or saleor-dashboard-demo<br/>dedupe, then open or link"]
+    socket -->|queue, one ticket at a time| loop
+    loop -->|GraphQL| s8001
+    loop -->|search, symbol, read| gp
+    loop -->|JSON-only prompts| llm
+    loop -->|Reproduced + root cause only| gh
+  end
+
+  desk -.-> ping
+  channel -->|events_api message| socket
+  chat -->|thread replies| thread
+  loop -->|chat.postMessage in thread:<br/>ack, verdict, Ran / Found / Did / Result| thread
+  thread["<b>Ticket thread</b>"]
+
+  classDef agent fill:#eef2ff,stroke:#4338ca,stroke-width:2px,color:#111827
+  classDef githits fill:#ecfdf5,stroke:#047857,stroke-width:2px,color:#111827
+  classDef plain fill:#ffffff,stroke:#1f2937,stroke-width:1.5px,color:#111827
+  classDef slow fill:#fffbeb,stroke:#b45309,stroke-width:1.5px,color:#111827
+  class chat,loop,socket agent
+  class gp githits
+  class routine,ping slow
+  class desk,channel,thread,s8000,s8001,llm,gh plain

@@ -1,0 +1,39 @@
+sequenceDiagram
+  autonumber
+  participant D as Support Desk poster
+  participant S as Slack support channel
+  participant L as QA Verifier slack.py (Socket Mode)
+  participant V as run.py + verifier.py
+  participant M as OpenRouter (QA_MODEL)
+  participant A as Saleor :8001
+  participant G as GitHits Private (CLI)
+  participant H as GitHub Issues API
+
+  D->>S: Support Desk post
+  S-->>L: events_api envelope
+  L->>S: ack envelope_id, before any work
+  L->>V: is_new_ticket? then queue (one at a time)
+  V->>S: thread reply 1: ack
+  V->>A: catalog()
+  V->>M: plan(): steps tagged bug / control
+  V->>A: run_plan(): GraphQL checks
+  V->>M: judge(): verdict from evidence
+  V->>S: thread reply 2: verdict line
+  opt reproduced, or symptom seen but judged correct
+    V->>M: trace(): search queries
+    V->>G: code search using the GitHits API (two demo repos)
+    loop up to QA_SEARCH_ROUNDS - 1
+      V->>M: which functions to read next
+      V->>G: search --source symbol, read
+    end
+    V->>M: pick_root(): function, lines, related
+    opt symptom seen but judged correct
+      V->>M: source_check() against the code
+    end
+  end
+  opt Reproduced + root cause, routed repo is a demo repo
+    V->>H: list open issues, dedupe
+    V->>H: open issue, unless one is linked
+  end
+  V->>M: writeup(): summary, observed vs expected, next step, confidence
+  V->>S: thread reply 3: verdict and confidence, Ran, Found,<br/>Root cause (permalink and excerpt), Did, Result
