@@ -157,7 +157,7 @@ sequenceDiagram
   V->>S: thread reply 3: verdict and confidence, Ran, Found,<br/>Root cause (permalink and excerpt), Did, Result
 ```
 
-`live/diagrams/04-grok-vs-qa.mmd` is a placeholder. The Grok Bot comparison is still in progress. `live/diagrams/05-evals-canary.mmd` is how `evals.py` and `canary.py` score a caller-supplied answer key. The agent never reads that key.
+`live/diagrams/04-grok-vs-qa.mmd` is the December 9, 2026 comparison below. `live/diagrams/05-evals-canary.mmd` is how `evals.py` and `canary.py` score a caller-supplied answer key. The agent never reads that key.
 
 ## Reply format
 
@@ -196,7 +196,7 @@ Line counts are for this export.
 ```text
 .env.example                                 21
 .gitignore                                    7
-README.md                                   264
+README.md                                   276
 githits_agents/__init__.py                    1
 githits_agents/llm.py                       150
 githits_lookup.py                           193
@@ -206,7 +206,7 @@ live/canary.py                               81
 live/diagrams/01-architecture.mmd            45
 live/diagrams/02-qa-verifier-flow.mmd        50
 live/diagrams/03-qa-verifier-sequence.mmd    39
-live/diagrams/04-grok-vs-qa.mmd              20
+live/diagrams/04-grok-vs-qa.mmd              14
 live/diagrams/05-evals-canary.mmd            28
 live/evals.py                               131
 live/githits.py                              65
@@ -242,7 +242,7 @@ Python 3.13. The standard library, plus `websocket-client` for Socket Mode (`req
 
 ## Results
 
-Measured using the GitHits API, scoped to the two demo repos. These are the only figures in this export.
+Measured using the GitHits API, scoped to the two demo repos.
 
 Model sweep, N=3 on 8 tickets:
 
@@ -259,6 +259,18 @@ Live Slack, 2 passes of 8 tickets: 8/8 verdicts each. Median first reply 0.5 s. 
 
 ## Grok Bot comparison
 
-**Placeholder. This run is still in progress.**
+December 9, 2026, on the same Saleor demo and the same support channel setup. The comparison setup is a general-purpose Grok Bot assistant with the GitHits CLI, triggered by a Slack listener.
 
-A general-purpose bot is a fast proof of concept. A custom agent is what you build when you need consistency and scale.
+| | Grok Bot | QA Verifier |
+| --- | --- | --- |
+| Tickets | 8 posted | 8 tickets on each of two Slack passes |
+| Verdicts | 2 replied: one Reproduced, one Reproduced (partly). The other 6 got no reply within the 60 to 76 minute wait | 8/8 correct verdicts on each pass |
+| First reply | 63.5 min (Reproduced); 19.7 min (Reproduced, partly) | median 0.5 s. On the same 2 tickets, 0.5 to 0.9 s |
+| Verdict | 64.7 min; 21.5 min | about 2.7 s median. On the same 2 tickets, 2.3 to 3.6 s |
+| Final cited reply | — | 7.15 to 8.6 s. On the same 2 tickets, 8.3 to 10.5 s |
+| Cost | not measured | $0.0116 to $0.0163 per 8-ticket pass |
+| Answer key | the 2 verdicts were not checked | 8/8 correct on each pass |
+
+In the last batch of 5, posted together, the assistant never started a run. Those 5 reflect the trigger not firing rather than its reasoning.
+
+A general assistant gets a proof of concept working quickly, but a scalable, consistent workflow needs a specialized agent that runs the same way every time.

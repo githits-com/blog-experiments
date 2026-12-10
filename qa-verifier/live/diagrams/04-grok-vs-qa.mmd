@@ -1,20 +1,14 @@
 sequenceDiagram
-  participant D as Support Desk poster
-  participant S as Slack channel
-  participant R as Grok Bot routine
-  participant C as Grok Bot chat
+  participant S as Slack listener
+  participant G as Grok Bot assistant<br/>with the GitHits CLI
   participant Q as QA Verifier
 
-  D->>S: Support Desk post
-  alt Grok Bot: general-purpose, a fast proof of concept
-    D->>R: optional handoff
-    R->>S: read the channel and find the ticket
-    R->>C: hand off to the chat
-    Note over R,C: PLACEHOLDER. This comparison run is still in progress.
-    C->>S: first reply, then a verdict
-  else QA Verifier: custom agent for consistency and scale
-    S-->>Q: Socket Mode event, acked at once
-    Q->>Q: reproduce with a control, root cause using the GitHits API
-    Q->>S: thread reply with cited source lines
-  end
-  Note over D,Q: PLACEHOLDER. The Grok Bot comparison is still in progress.<br/>A general-purpose bot is a fast proof of concept.<br/>A custom agent is what you build when you need consistency and scale.
+  Note over S,Q: December 9, 2026. Same Saleor demo, same support channel setup.<br/>A general-purpose Grok Bot assistant with the GitHits CLI, triggered by a Slack listener.
+
+  S->>G: 8 tickets posted
+  Note over G: 2 verdicts.<br/>Reproduced: first reply 63.5 min, verdict 64.7 min.<br/>Reproduced (partly): first reply 19.7 min, verdict 21.5 min.<br/>The other 6 got no reply within the 60 to 76 minute wait.<br/>Last batch of 5, posted together: the assistant never started a run.<br/>Those 5 reflect the trigger not firing rather than its reasoning.<br/>The 2 verdicts were not checked against the answer key.<br/>Cost was not measured.
+
+  S->>Q: two Slack passes, 8 tickets each
+  Note over Q: 8/8 correct verdicts on each pass.<br/>Median first reply 0.5 s, verdict about 2.7 s, final cited reply 7.15 to 8.6 s.<br/>USD 0.0116 to 0.0163 per 8-ticket pass.<br/>On the same 2 tickets: first reply 0.5 to 0.9 s, verdict 2.3 to 3.6 s, final reply 8.3 to 10.5 s.
+
+  Note over S,Q: A general assistant gets a proof of concept working quickly, but a scalable, consistent workflow needs a specialized agent that runs the same way every time.
