@@ -1,0 +1,28 @@
+# Copy to a path outside git and point GITHITS_PRIVATE_CONFIG at it.
+# The token stays in the environment named below. Do not put a token in this file.
+#
+# Field names match the githits-private config loader:
+# allow, repositories.<alias>.url, repositories.<alias>.default_ref,
+# groups.<name> as a list of aliases, providers.<name>.host,
+# providers.<name>.credential_env.
+# allow entries are host/owner/repository. No organization wildcard.
+
+allow = [
+  "github.com/githits-com/saleor-demo",
+  "github.com/githits-com/saleor-dashboard-demo",
+]
+
+[repositories.saleor]
+url = "https://github.com/githits-com/saleor-demo"
+default_ref = "HEAD"
+
+[repositories.saleor-dashboard]
+url = "https://github.com/githits-com/saleor-dashboard-demo"
+default_ref = "HEAD"
+
+[groups]
+demo = ["saleor", "saleor-dashboard"]
+
+[providers.github]
+host = "github.com"
+credential_env = "GITHITS_DEMO_GITHUB_TOKEN"

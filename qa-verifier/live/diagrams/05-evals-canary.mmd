@@ -1,0 +1,28 @@
+flowchart TB
+  truth["<b>QA_GROUND_TRUTH</b><br/>answer key, never read by the agent"]
+  reports["<b>QA_TICKET_DIR</b><br/>the frozen tickets"]
+  subgraph EV["evals.py --n N"]
+    direction TB
+    reset["QA_RESET_CMD before each pass<br/>your command resets the Saleor store"]
+    verify["verifier.verify() per ticket<br/>QA_MODEL, QA_SEARCH_ROUNDS<br/>no Slack, no GitHub"]
+    score["<b>score()</b><br/>verdict · route · file · lines contain a key line<br/>· issue decision · tokens · cost · time"]
+    reset --> verify --> score
+  end
+  subgraph CA["canary.py --current A --candidate B"]
+    direction TB
+    both["evals.py for A, then for B<br/>same tickets, same N"]
+    rule{"<b>Promote B?</b><br/>verdicts ≥ A, lines ≥ A,<br/>no extra issues, cost per ticket ≤ --max-cost"}
+    both --> rule
+  end
+  reports --> verify
+  truth --> score
+  score -->|results.json| both
+  rule -->|exit 0| promote(["Promote: set QA_MODEL=B"])
+  rule -->|exit 1| keep(["Keep A"])
+
+  classDef plain fill:#ffffff,stroke:#1f2937,stroke-width:1.5px,color:#111827
+  classDef agent fill:#eef2ff,stroke:#4338ca,stroke-width:2px,color:#111827
+  classDef decide fill:#ecfdf5,stroke:#047857,stroke-width:2px,color:#111827
+  class truth,reports,reset,score,both plain
+  class verify agent
+  class rule,promote,keep decide

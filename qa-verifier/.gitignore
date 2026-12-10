@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+drafts/
+.env
+slack-runs.jsonl
+# Root .gitignore ignores .env.* ; keep this placeholder file.
+!.env.example

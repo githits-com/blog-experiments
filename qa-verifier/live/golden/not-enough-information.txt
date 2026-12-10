@@ -1,0 +1,16 @@
+*SD-2407 · Verdict: Not enough information*
+The ticket names no code, product, or order.
+
+*Ran*
+• No API calls: the ticket names no code, product, or order to try.
+
+*Found*
+• The ticket names no code, product, or order.
+
+*Did*
+• No issue: not reproduced with a root cause
+
+*Result*
+Not enough information; nothing to route.
+
+_deepseek/deepseek-v4.1-flash · 560 tokens (input 520, cached 384, output 40) · $0.0000 · 1.2s_

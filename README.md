@@ -7,6 +7,7 @@ Code behind [GitHits](https://githits.com) blog posts. Each folder is one post: 
 | Post | Folder | Blog |
 | --- | --- | --- |
 | Agent37, Daytona, InstaBox, and Vercel Sandbox | [`sandbox-benchmark/`](./sandbox-benchmark/) | [Agent37 and Daytona: sandboxes for coding agents](https://githits.com/blog/agent37-daytona-sandboxes-for-coding-agents) |
+| QA Verifier | [`qa-verifier/`](./qa-verifier/) | Softlandia webinar |
 
 That benchmark covers Agent37, Daytona, InstaBox, and Vercel Sandbox.
 
